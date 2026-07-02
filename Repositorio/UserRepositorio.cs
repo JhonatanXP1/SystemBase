@@ -20,39 +20,37 @@ public class UserRepositorio(AplicationDbContext db) : IUserRepositorio
                                         LEFT  JOIN roles          AS r  ON ua.idRole = r.id
                                         """;
 
-    // Ruta aplanada de cada nodo de scope (dirección completa: company/campus/area/...).
-    // Va como CTE al inicio del SQL, así no depende de una vista en la BD.
-    private const string ScopePathCte = """
-                                        WITH ScopePath AS (
-                                            SELECT 'company' AS nodeType, c.id AS nodeId,
-                                                   c.id AS companyId, CAST(NULL AS int) AS campusId,
-                                                   CAST(NULL AS int) AS campusAreaId, CAST(NULL AS int) AS cawsId,
-                                                   CAST(NULL AS int) AS teamNodeId
-                                            FROM companies c
-                                            UNION ALL
-                                            SELECT 'campus', cp.id, cp.idCompany, cp.id, NULL, NULL, NULL
-                                            FROM campuses cp
-                                            UNION ALL
-                                            SELECT 'campus_area', ca.id, cp.idCompany, ca.idCampus, ca.id, NULL, NULL
-                                            FROM campusAreas ca
-                                            JOIN campuses cp ON cp.id = ca.idCampus
-                                            UNION ALL
-                                            SELECT 'campus_area_workdate', caws.id, cp.idCompany, ca.idCampus, caws.idCampusArea, caws.id, NULL
-                                            FROM campusAreaWorkShifts caws
-                                            JOIN campusAreas ca ON ca.id = caws.idCampusArea
-                                            JOIN campuses    cp ON cp.id = ca.idCampus
-                                            UNION ALL
-                                            SELECT 'team', cawst.id, cp.idCompany, ca.idCampus, caws.idCampusArea, cawst.idCampusAreaWorkShift, cawst.id
-                                            FROM campusAreaWorkShiftTeams cawst
-                                            JOIN campusAreaWorkShifts caws ON caws.id = cawst.idCampusAreaWorkShift
-                                            JOIN campusAreas          ca   ON ca.id   = caws.idCampusArea
-                                            JOIN campuses             cp   ON cp.id   = ca.idCampus
-                                        )
-                                        """;
-
-    // Une cada asignación con su ruta aplanada. Solo se agrega cuando hay scope que filtrar.
-    private const string ScopePathJoin =
-        "\nJOIN ScopePath AS sp ON sp.nodeType = ua.scopeType AND sp.nodeId = ua.scopeId";
+    // Une cada asignación con su ruta aplanada (dirección completa: company/campus/area/...).
+    // Se inyecta como TABLA DERIVADA (subconsulta en el JOIN), no como CTE: así el SQL sigue
+    // siendo UNA sola SELECT componible. Un WITH al inicio rompe SqlQueryRaw cuando EF envuelve
+    // el resultado (p. ej. el COUNT con FirstAsync) -> "non-composable SQL".
+    private const string ScopePathJoin = "\n" + """
+                                                JOIN (
+                                                    SELECT 'company' AS nodeType, c.id AS nodeId,
+                                                           c.id AS companyId, CAST(NULL AS int) AS campusId,
+                                                           CAST(NULL AS int) AS campusAreaId, CAST(NULL AS int) AS cawsId,
+                                                           CAST(NULL AS int) AS teamNodeId
+                                                    FROM companies c
+                                                    UNION ALL
+                                                    SELECT 'campus', cp.id, cp.idCompany, cp.id, NULL, NULL, NULL
+                                                    FROM campuses cp
+                                                    UNION ALL
+                                                    SELECT 'campus_area', ca.id, cp.idCompany, ca.idCampus, ca.id, NULL, NULL
+                                                    FROM campusAreas ca
+                                                    JOIN campuses cp ON cp.id = ca.idCampus
+                                                    UNION ALL
+                                                    SELECT 'campus_area_workdate', caws.id, cp.idCompany, ca.idCampus, caws.idCampusArea, caws.id, NULL
+                                                    FROM campusAreaWorkShifts caws
+                                                    JOIN campusAreas ca ON ca.id = caws.idCampusArea
+                                                    JOIN campuses    cp ON cp.id = ca.idCampus
+                                                    UNION ALL
+                                                    SELECT 'team', cawst.id, cp.idCompany, ca.idCampus, caws.idCampusArea, cawst.idCampusAreaWorkShift, cawst.id
+                                                    FROM campusAreaWorkShiftTeams cawst
+                                                    JOIN campusAreaWorkShifts caws ON caws.id = cawst.idCampusAreaWorkShift
+                                                    JOIN campusAreas          ca   ON ca.id   = caws.idCampusArea
+                                                    JOIN campuses             cp   ON cp.id   = ca.idCampus
+                                                ) AS sp ON sp.nodeType = ua.scopeType AND sp.nodeId = ua.scopeId
+                                                """;
 
     // Traduce el nivel del solicitante a la columna de ScopePath por la que se filtra "hacia abajo".
     // El nombre de columna es constante (viene de un enum controlado), no hay inyección.
@@ -87,7 +85,6 @@ public class UserRepositorio(AplicationDbContext db) : IUserRepositorio
         // Los alias deben coincidir con los nombres del record UserDashboardRow
         // para que SqlQueryRaw mapee columna -> propiedad.
         var sql = new StringBuilder();
-        if (scopeActive) sql.Append(ScopePathCte).Append('\n');
         sql.Append("""
                    SELECT u.id        AS id,
                           u.imageUser AS imageUser,
@@ -137,9 +134,8 @@ public class UserRepositorio(AplicationDbContext db) : IUserRepositorio
             count = "COUNT( DISTINCT u.id)";
         }
 
-        var cte = scopeActive ? ScopePathCte + "\n" : "";
         var join = scopeActive ? ScopePathJoin : "";
-        var sql = $"{cte}SELECT {count} AS Value\n" + FromAndJoins + join + where;
+        var sql = $"SELECT {count} AS Value\n" + FromAndJoins + join + where;
 
         return await _db.Database
             .SqlQueryRaw<int>(sql, parameters.ToArray())
