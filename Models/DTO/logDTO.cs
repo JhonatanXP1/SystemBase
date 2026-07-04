@@ -24,6 +24,8 @@ public class UserSessionDTO : IUserTokenInfo
     public string? apm { get; set; }
     public bool status { get; set; }
     public int id { get; set; }
+    
+    public string? imageUser { get; set; }
     public string userName { get; set; }
     public string name { get; set; }
 }

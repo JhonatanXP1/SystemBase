@@ -50,6 +50,7 @@ public class TokenService : ITokenService
                     new Claim(JwtRegisteredClaimNames.UniqueName, user.userName),
                     new Claim(JwtRegisteredClaimNames.Iat, DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(),
                         ClaimValueTypes.Integer64),
+                    new Claim("imageUser", user.imageUser ?? ""),
                     new Claim(JwtRegisteredClaimNames.Name, user.name ?? ""),
                     new Claim("app", user.app ?? ""),
                     new Claim("apm", user.apm ?? ""),

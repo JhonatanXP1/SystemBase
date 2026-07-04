@@ -16,6 +16,7 @@ public class OldRefreshToken
 
 public sealed record UserNewAccessToken(
     int id,
+    string? imageUser,
     string userName,
     string? name,
     string? app,
@@ -34,6 +35,7 @@ public class refreshTokenProccess
 public interface IUserTokenInfo
 {
     int id { get; }
+    string? imageUser { get; }
     string userName { get; }
     string? name { get; }
     string? app { get; }
