@@ -105,6 +105,7 @@ public class LoginRepositorio : ILoginRepositorio
             .Where(u => u.id == userId)
             .Select(u => new UserNewAccessToken(
                 u.id,
+                u.imageUser,
                 u.userName,
                 u.name,
                 u.app,

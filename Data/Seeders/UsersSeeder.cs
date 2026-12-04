@@ -12,24 +12,27 @@ public static class UsersSeeder
             new
             {
                 id = 1,
-                imageUser ="/profile/loise.png",
+                imageUser ="/profile/lois.webp",
                 userName = "lois@orbita360.com",
                 password = passwordHasher.Hash("Temporal123+"),
                 name = "Lois",
+                app = "Welker",
                 created = new DateTimeOffset(2026, 2, 7, 0, 0, 0, TimeSpan.FromHours(-6))
             },
             new
             {
                 id = 2,
-                userName = "@hal",
+                imageUser ="/profile/hall.webp",
+                userName = "hall@orbita360.com",
                 password = passwordHasher.Hash("Temporal123+"),
                 name = "Hal",
+                app = "Wilkerson",
                 created = new DateTimeOffset(2026, 2, 7, 0, 0, 0, TimeSpan.FromHours(-6))
             },
             new
             {
                 id = 3,
-                userName = "@francis",
+                userName = "francis@orbita360.com",
                 password = passwordHasher.Hash("Temporal123+"),
                 name = "Francis",
                 created = new DateTimeOffset(2026, 2, 7, 0, 0, 0, TimeSpan.FromHours(-6))
@@ -37,7 +40,7 @@ public static class UsersSeeder
             new
             {
                 id = 4,
-                imageUser ="/profile/craig.png",
+                imageUser ="/profile/craig.webp",
                 userName = "@craig",
                 password = passwordHasher.Hash("Temporal123+"),
                 name = "Craig",
@@ -55,7 +58,7 @@ public static class UsersSeeder
             new
             {
                 id = 6,
-                imageUser ="/profile/steve.png",
+                imageUser ="/profile/steve.webp",
                 userName = "@stevie",
                 password = passwordHasher.Hash("Temporal123+"),
                 name = "Stevie",
@@ -65,7 +68,7 @@ public static class UsersSeeder
             new
             {
                 id = 7,
-                imageUser ="/profile/reese.png",
+                imageUser ="/profile/reese.webp",
                 userName = "@reese",
                 password = passwordHasher.Hash("Temporal123+"),
                 name = "Reese",
@@ -82,6 +85,7 @@ public static class UsersSeeder
             new
             {
                 id = 10,
+                imageUser ="/profile/lloyd.webp",
                 userName = "@lloyd",
                 password = passwordHasher.Hash("Temporal123+"),
                 name = "Lloyd",
@@ -107,6 +111,7 @@ public static class UsersSeeder
             new
             {
                 id = 13,
+                imageUser ="/profile/cynthia.webp",
                 userName = "@cynthia",
                 password = passwordHasher.Hash("Temporal123+"),
                 name = "Cynthia",

@@ -12,6 +12,7 @@ public class LoginMapper : ILoginMapper
         return new UserSessionDTO
         {
             id = user.id,
+            imageUser =  user.imageUser,
             userName = user.userName,
             name = user.name,
             app = user.app,
